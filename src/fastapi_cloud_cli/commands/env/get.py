@@ -105,7 +105,7 @@ def get_variable(
         name = toolkit.ask(
             "Select the environment variable to get:",
             options=[
-                Option({"name": env_var.name, "value": env_var.name})
+                Option[str]({"name": env_var.name, "value": env_var.name})
                 for env_var in environment_variables.data
             ],
             bullet=False,
