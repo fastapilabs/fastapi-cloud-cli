@@ -4,6 +4,7 @@
 
 ### Internal
 
+* ⬆ Bump the python-packages group across 1 directory with 6 updates. PR [#389](https://github.com/fastapilabs/fastapi-cloud-cli/pull/389) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump typer from 0.27.3 to 0.29.2. PR [#391](https://github.com/fastapilabs/fastapi-cloud-cli/pull/391) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump the github-actions group with 2 updates. PR [#388](https://github.com/fastapilabs/fastapi-cloud-cli/pull/388) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump pre-commit hooks. PR [#387](https://github.com/fastapilabs/fastapi-cloud-cli/pull/387) by [@pr-submit[bot]](https://github.com/apps/pr-submit).
