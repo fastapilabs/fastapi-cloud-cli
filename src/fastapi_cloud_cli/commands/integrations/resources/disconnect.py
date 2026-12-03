@@ -156,7 +156,7 @@ def disconnect_resource(
             resource_id = toolkit.ask(
                 "Select the resource to disconnect:",
                 options=[
-                    Option(
+                    Option[str](
                         {
                             "name": (
                                 f"{resource.name} ({PROVIDER_NAMES[resource.provider]})"
