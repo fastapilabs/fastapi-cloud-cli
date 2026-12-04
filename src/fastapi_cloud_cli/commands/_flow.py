@@ -8,7 +8,12 @@ from rich_toolkit.progress import Progress
 
 from fastapi_cloud_cli.api import APIClient
 from fastapi_cloud_cli.config import Settings
-from fastapi_cloud_cli.utils.auth import AuthConfig, AuthMode, write_auth_config
+from fastapi_cloud_cli.utils.auth import (
+    AuthConfig,
+    AuthMode,
+    Identity,
+    write_auth_config,
+)
 from fastapi_cloud_cli.utils.cli import FastAPIRichToolkit
 
 logger = logging.getLogger(__name__)
@@ -172,8 +177,22 @@ def complete_device_login(
     if token.expires_in is not None:
         expires_at = int(time.time()) + token.expires_in
 
+    replaced = Identity()
+
     write_auth_config(
         AuthConfig(access_token=token.access_token, expires_at=expires_at)
     )
 
+    if replaced.user_token and not replaced.is_user_token_expired():
+        _revoke_replaced_login(client, replaced.user_token)
+
     return LoginOutput(authenticated=True, auth_mode="user")
+
+
+def _revoke_replaced_login(client: APIClient, token: str) -> None:
+    # Otherwise the replaced login stays valid, unused, until it expires.
+    # Best effort: the new login is already saved, so a failure changes nothing.
+    try:
+        client.logout(token)
+    except httpx.HTTPError as e:
+        logger.debug("Could not revoke the replaced login: %s", e)

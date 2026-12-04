@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 
 from fastapi_cloud_cli.cli import app
 from fastapi_cloud_cli.config import Settings
-from tests.utils import SnapshotCliRunner
+from tests.utils import USER_TOKEN, SnapshotCliRunner
 
 runner = CliRunner()
 snapshot_runner = SnapshotCliRunner()
@@ -793,6 +793,9 @@ def test_login_replaces_stored_token(
             "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
         },
     ).mock(return_value=Response(200, json={"access_token": "new_token"}))
+    logout_route = respx_mock.post(
+        "/logout", headers={"Authorization": f"Bearer {USER_TOKEN}"}
+    ).mock(return_value=Response(204))
 
     result = snapshot_runner.invoke(app, ["login", "--no-open"])
 
@@ -810,3 +813,118 @@ FastAPI Cloud
         "access_token": "new_token",
         "expires_at": None,
     }
+    assert logout_route.call_count == 1
+
+
+def _mock_device_login(
+    respx_mock: respx.MockRouter, settings: Settings, token_response: Response
+) -> None:
+    respx_mock.post(
+        "/login/device/authorization", data={"client_id": settings.client_id}
+    ).respond(
+        200,
+        json={
+            "verification_uri_complete": "http://test.com/device?code=query-code",
+            "verification_uri": "http://test.com",
+            "user_code": "manual-code",
+            "device_code": "5678",
+        },
+    )
+    respx_mock.post(
+        "/login/device/token",
+        data={
+            "device_code": "5678",
+            "client_id": settings.client_id,
+            "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        },
+    ).mock(return_value=token_response)
+
+
+@pytest.mark.respx
+@pytest.mark.parametrize(
+    "logout_response",
+    [Response(401), Response(500), httpx.ConnectError("Connection refused")],
+)
+def test_login_succeeds_when_the_replaced_login_is_not_revoked(
+    logout_response: Response | httpx.HTTPError,
+    respx_mock: respx.MockRouter,
+    logged_in_cli: None,
+    temp_auth_config: Path,
+    settings: Settings,
+) -> None:
+    _mock_device_login(
+        respx_mock, settings, Response(200, json={"access_token": "new_token"})
+    )
+    logout_route = respx_mock.post("/logout").mock(side_effect=[logout_response])
+
+    result = runner.invoke(app, ["login", "--no-open"])
+
+    assert result.exit_code == 0
+    assert "Now you are logged in!" in result.output
+    assert logout_route.call_count == 1
+    assert json.loads(temp_auth_config.read_text())["access_token"] == "new_token"
+
+
+@pytest.mark.respx
+def test_login_does_not_revoke_an_expired_login(
+    respx_mock: respx.MockRouter,
+    logged_in_with_expired_token: None,
+    temp_auth_config: Path,
+    settings: Settings,
+) -> None:
+    # No /logout route: respx fails any request to it.
+    _mock_device_login(
+        respx_mock, settings, Response(200, json={"access_token": "new_token"})
+    )
+
+    result = runner.invoke(app, ["login", "--no-open"])
+
+    assert result.exit_code == 0
+    assert json.loads(temp_auth_config.read_text())["access_token"] == "new_token"
+
+
+@pytest.mark.respx
+def test_declined_login_keeps_the_saved_login(
+    respx_mock: respx.MockRouter,
+    logged_in_cli: None,
+    temp_auth_config: Path,
+    settings: Settings,
+) -> None:
+    # No /logout route: respx fails any request to it.
+    _mock_device_login(
+        respx_mock, settings, Response(400, json={"error": "access_denied"})
+    )
+
+    result = runner.invoke(app, ["login", "--no-open"])
+
+    assert result.exit_code == 1
+    assert "Login authorization was declined." in result.output
+    assert json.loads(temp_auth_config.read_text())["access_token"] == USER_TOKEN
+
+
+@pytest.mark.respx
+def test_auth_wait_revokes_the_replaced_login(
+    respx_mock: respx.MockRouter,
+    logged_in_cli: None,
+    temp_auth_config: Path,
+    settings: Settings,
+) -> None:
+    respx_mock.post(
+        "/login/device/token",
+        data={
+            "device_code": "5678",
+            "client_id": settings.client_id,
+            "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        },
+    ).respond(200, json={"access_token": "new_token"})
+    logout_route = respx_mock.post(
+        "/logout", headers={"Authorization": f"Bearer {USER_TOKEN}"}
+    ).respond(204)
+
+    result = runner.invoke(
+        app, ["cloud", "auth", "wait", "--device-code", "5678", "--json"]
+    )
+
+    assert result.exit_code == 0
+    assert logout_route.call_count == 1
+    assert json.loads(temp_auth_config.read_text())["access_token"] == "new_token"
