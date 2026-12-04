@@ -211,10 +211,11 @@ class APIClient(httpx.Client):
 
         return CustomDomain.model_validate(response.json())
 
-    def logout(self) -> None:
-        """Revoke the token this client sends."""
+    def logout(self, token: str | None = None) -> None:
+        """Revoke the given token, or else the token this client sends."""
+        headers = {"Authorization": f"Bearer {token}"} if token else None
         # Short, so logging out doesn't hang when FastAPI Cloud is slow.
-        response = self.post("/logout", timeout=5)
+        response = self.post("/logout", headers=headers, timeout=5)
         # FastAPI Cloud without /logout can't revoke tokens, so there's nothing to do.
         if response.status_code != 404:
             response.raise_for_status()

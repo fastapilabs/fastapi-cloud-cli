@@ -497,3 +497,17 @@ def test_get_deployment_with_persisted_failure(
     respx_mock.get(f"/deployments/{deployment_id}").respond(200, json=deployment)
 
     assert client.get_deployment(deployment_id).model_dump(mode="json") == deployment
+
+
+@pytest.mark.respx
+def test_logout_revokes_the_given_token(
+    logged_in_cli: None, respx_mock: respx.MockRouter
+) -> None:
+    logout_route = respx_mock.post(
+        "/logout", headers={"Authorization": "Bearer other_token"}
+    ).respond(204)
+
+    with APIClient() as client:
+        client.logout("other_token")
+
+    assert logout_route.call_count == 1
