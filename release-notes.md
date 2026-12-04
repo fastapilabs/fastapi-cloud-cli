@@ -2,6 +2,8 @@
 
 ## Latest Changes
 
+## 0.29.0 (2026-12-04)
+
 ### Features
 
 * ✨ Revoke the previous login when logging in again. PR [#393](https://github.com/fastapilabs/fastapi-cloud-cli/pull/393) by [@patrick91](https://github.com/patrick91).
