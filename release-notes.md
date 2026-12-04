@@ -2,6 +2,10 @@
 
 ## Latest Changes
 
+### Features
+
+* ✨ Support the scaled-to-zero deployment status. PR [#392](https://github.com/fastapilabs/fastapi-cloud-cli/pull/392) by [@DoctorJohn](https://github.com/DoctorJohn).
+
 ### Internal
 
 * ⬆ Bump the python-packages group across 1 directory with 6 updates. PR [#389](https://github.com/fastapilabs/fastapi-cloud-cli/pull/389) by [@dependabot[bot]](https://github.com/apps/dependabot).
