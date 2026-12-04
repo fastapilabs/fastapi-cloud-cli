@@ -9,6 +9,7 @@
 
 ### Internal
 
+* ⬆ Bump sentry-sdk from 2.73.0 to 3.0.1. PR [#390](https://github.com/fastapilabs/fastapi-cloud-cli/pull/390) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump the python-packages group across 1 directory with 6 updates. PR [#389](https://github.com/fastapilabs/fastapi-cloud-cli/pull/389) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump typer from 0.27.3 to 0.29.2. PR [#391](https://github.com/fastapilabs/fastapi-cloud-cli/pull/391) by [@dependabot[bot]](https://github.com/apps/dependabot).
 * ⬆ Bump the github-actions group with 2 updates. PR [#388](https://github.com/fastapilabs/fastapi-cloud-cli/pull/388) by [@dependabot[bot]](https://github.com/apps/dependabot).
