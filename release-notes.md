@@ -4,6 +4,7 @@
 
 ### Features
 
+* ✨ Revoke the previous login when logging in again. PR [#393](https://github.com/fastapilabs/fastapi-cloud-cli/pull/393) by [@patrick91](https://github.com/patrick91).
 * ✨ Support the scaled-to-zero deployment status. PR [#392](https://github.com/fastapilabs/fastapi-cloud-cli/pull/392) by [@DoctorJohn](https://github.com/DoctorJohn).
 
 ### Internal
