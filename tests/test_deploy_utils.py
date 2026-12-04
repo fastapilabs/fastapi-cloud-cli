@@ -85,6 +85,7 @@ def test_includes_paths(path: Path) -> None:
         (DeploymentStatus.verification_failed_oom, "Verification Failed (OOM)"),
         (DeploymentStatus.verifying_skipped, "Verification Skipped"),
         (DeploymentStatus.success, "Ready"),
+        (DeploymentStatus.scaled_to_zero, "Scaled to Zero"),
         (DeploymentStatus.degraded_oom, "Degraded (OOM)"),
         (DeploymentStatus.degraded, "Degraded"),
         (DeploymentStatus.expired, "Expired"),
