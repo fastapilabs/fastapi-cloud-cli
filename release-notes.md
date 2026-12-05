@@ -2,6 +2,10 @@
 
 ## Latest Changes
 
+### Internal
+
+* 🔧 Publish coverage reports with Artifact Viewer. PR [#395](https://github.com/fastapilabs/fastapi-cloud-cli/pull/395) by [@tiangolo](https://github.com/tiangolo).
+
 ## 0.29.0 (2026-12-04)
 
 ### Features
