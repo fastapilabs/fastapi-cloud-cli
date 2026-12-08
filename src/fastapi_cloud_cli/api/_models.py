@@ -118,6 +118,7 @@ class DeploymentStatus(StrEnum):
     verifying_skipped = "verifying_skipped"
     success = "success"
     scaled_to_zero = "scaled_to_zero"
+    scaling_from_zero = "scaling_from_zero"
     degraded_oom = "degraded_oom"
     degraded = "degraded"
     expired = "expired"
@@ -153,6 +154,7 @@ class DeploymentStatus(StrEnum):
             cls.verifying_skipped: "Verification Skipped",
             cls.success: "Ready",
             cls.scaled_to_zero: "Scaled to Zero",
+            cls.scaling_from_zero: "Scaling from Zero",
             cls.degraded_oom: "Degraded (OOM)",
             cls.degraded: "Degraded",
             cls.expired: "Expired",
@@ -175,6 +177,7 @@ class Deployment(BaseModel):
 SUCCESSFUL_STATUSES = {
     DeploymentStatus.success,
     DeploymentStatus.scaled_to_zero,
+    DeploymentStatus.scaling_from_zero,
     DeploymentStatus.verifying_skipped,
 }
 BUILD_FAILED_STATUSES = {
