@@ -2,6 +2,8 @@
 
 ## Latest Changes
 
+## 0.29.1 (2026-12-08)
+
 ### Features
 
 * ✨ Support the scaling-from-zero deployment status. PR [#396](https://github.com/fastapilabs/fastapi-cloud-cli/pull/396) by [@DoctorJohn](https://github.com/DoctorJohn).
