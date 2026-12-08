@@ -2,6 +2,10 @@
 
 ## Latest Changes
 
+### Features
+
+* ✨ Support the scaling-from-zero deployment status. PR [#396](https://github.com/fastapilabs/fastapi-cloud-cli/pull/396) by [@DoctorJohn](https://github.com/DoctorJohn).
+
 ### Internal
 
 * 🔧 Publish coverage reports with Artifact Viewer. PR [#395](https://github.com/fastapilabs/fastapi-cloud-cli/pull/395) by [@tiangolo](https://github.com/tiangolo).
