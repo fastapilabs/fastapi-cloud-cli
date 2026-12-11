@@ -2,6 +2,8 @@
 
 ## Latest Changes
 
+## 0.29.2 (2026-12-11)
+
 ### Refactors
 
 * ♻️ Log in through the standard device grant routes. PR [#400](https://github.com/fastapilabs/fastapi-cloud-cli/pull/400) by [@patrick91](https://github.com/patrick91).
