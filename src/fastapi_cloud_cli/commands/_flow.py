@@ -31,7 +31,6 @@ class AuthorizationData(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
-    expires_in: int | None = None
 
 
 class LoginOutput(BaseModel):
@@ -173,17 +172,11 @@ def complete_device_login(
             hint=cancel_hint,
         )
 
-    expires_at = None
-    if token.expires_in is not None:
-        expires_at = int(time.time()) + token.expires_in
-
     replaced = Identity()
 
-    write_auth_config(
-        AuthConfig(access_token=token.access_token, expires_at=expires_at)
-    )
+    write_auth_config(AuthConfig(access_token=token.access_token))
 
-    if replaced.user_token and not replaced.is_user_token_expired():
+    if replaced.user_token:
         _revoke_replaced_login(client, replaced.user_token)
 
     return LoginOutput(authenticated=True, auth_mode="user")

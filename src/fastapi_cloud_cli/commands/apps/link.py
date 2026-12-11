@@ -219,9 +219,7 @@ def link_app(
 
             toolkit.fail(
                 "not_logged_in",
-                "Your session has expired."
-                if identity.is_user_token_expired()
-                else "No credentials found.",
+                "No credentials found.",
                 hint="Run `fastapi cloud login`.",
             )
 

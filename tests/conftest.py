@@ -73,7 +73,10 @@ def logged_in_cli(temp_auth_config: Path) -> Generator[None, None, None]:
 
 
 @pytest.fixture
-def logged_in_with_expired_token(temp_auth_config: Path) -> Generator[None, None, None]:
+def logged_in_with_past_saved_expiry(
+    temp_auth_config: Path,
+) -> Generator[None, None, None]:
+    # As a release that saved the token's expiry wrote it.
     temp_auth_config.write_text(f'{{"access_token": "{USER_TOKEN}", "expires_at": 0}}')
 
     yield

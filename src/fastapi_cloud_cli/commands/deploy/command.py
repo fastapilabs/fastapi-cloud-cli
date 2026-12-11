@@ -217,9 +217,7 @@ def deploy(
             if json_output:
                 toolkit.fail(
                     "not_logged_in",
-                    "Your session has expired."
-                    if identity.is_user_token_expired()
-                    else "No credentials found.",
+                    "No credentials found.",
                     hint="Run `fastapi cloud login` or set FASTAPI_CLOUD_TOKEN.",
                 )
 
@@ -231,10 +229,7 @@ def deploy(
             )
             toolkit.print_line()
 
-            if identity.is_user_token_expired():
-                toolkit.print("Your session has expired. Please log in again.")
-            else:
-                toolkit.print("You need to be logged in to deploy to FastAPI Cloud.")
+            toolkit.print("You need to be logged in to deploy to FastAPI Cloud.")
 
             toolkit.print_line()
             should_login = toolkit.confirm(
