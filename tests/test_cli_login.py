@@ -1,12 +1,10 @@
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import patch
 
 import httpx
 import pytest
 import respx
-import time_machine
 from httpx import Response
 from inline_snapshot import snapshot
 from typer.testing import CliRunner
@@ -85,14 +83,12 @@ def test_full_login(
 
         # Verify auth file was created with correct content
         assert json.loads(temp_auth_config.read_text()) == {
-            "access_token": "test_token_1234",
-            "expires_at": None,
+            "access_token": "test_token_1234"
         }
 
 
 @pytest.mark.respx
-@time_machine.travel(datetime(2026, 11, 2, 12, tzinfo=UTC), tick=False)
-def test_login_saves_token_expiry(
+def test_login_does_not_save_the_token_expiry(
     respx_mock: respx.MockRouter, temp_auth_config: Path, settings: Settings
 ) -> None:
     respx_mock.post(
@@ -132,10 +128,10 @@ def test_login_saves_token_expiry(
 
     assert result.exit_code == 0
 
-    expires_at = datetime(2026, 11, 10, 11, 59, 50, tzinfo=UTC)
+    # FastAPI Cloud extends a login while it's used, so the lifetime it had
+    # at login says nothing later.
     assert json.loads(temp_auth_config.read_text()) == {
-        "access_token": "test_token_1234",
-        "expires_at": int(expires_at.timestamp()),
+        "access_token": "test_token_1234"
     }
 
 
@@ -809,10 +805,7 @@ FastAPI Cloud
 
    Now you are logged in! 🚀\
 """)
-    assert json.loads(temp_auth_config.read_text()) == {
-        "access_token": "new_token",
-        "expires_at": None,
-    }
+    assert json.loads(temp_auth_config.read_text()) == {"access_token": "new_token"}
     assert logout_route.call_count == 1
 
 
@@ -866,21 +859,25 @@ def test_login_succeeds_when_the_replaced_login_is_not_revoked(
 
 
 @pytest.mark.respx
-def test_login_does_not_revoke_an_expired_login(
+def test_login_revokes_a_login_whose_saved_expiry_has_passed(
     respx_mock: respx.MockRouter,
-    logged_in_with_expired_token: None,
+    logged_in_with_past_saved_expiry: None,
     temp_auth_config: Path,
     settings: Settings,
 ) -> None:
-    # No /logout route: respx fails any request to it.
+    # The saved expiry doesn't say whether the login still works.
     _mock_device_login(
         respx_mock, settings, Response(200, json={"access_token": "new_token"})
     )
+    logout_route = respx_mock.post(
+        "/logout", headers={"Authorization": f"Bearer {USER_TOKEN}"}
+    ).mock(return_value=Response(204))
 
     result = runner.invoke(app, ["login", "--no-open"])
 
     assert result.exit_code == 0
-    assert json.loads(temp_auth_config.read_text())["access_token"] == "new_token"
+    assert logout_route.call_count == 1
+    assert json.loads(temp_auth_config.read_text()) == {"access_token": "new_token"}
 
 
 @pytest.mark.respx

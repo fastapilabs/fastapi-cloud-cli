@@ -286,18 +286,20 @@ def test_prints_not_logged_in(logged_out_cli: None) -> None:
 
 
 @pytest.mark.respx
-def test_prints_session_expired(
-    logged_in_with_expired_token: None, respx_mock: respx.MockRouter
+def test_uses_a_login_whose_saved_expiry_has_passed(
+    logged_in_with_past_saved_expiry: None, respx_mock: respx.MockRouter
 ) -> None:
-    result = snapshot_runner.invoke(app, ["whoami"])
+    # FastAPI Cloud extends a login while it's used, so only it can say
+    # whether the login still works.
+    users_me = respx_mock.get(
+        "/users/me", headers={"Authorization": f"Bearer {USER_TOKEN}"}
+    ).mock(return_value=Response(200, json={"email": "email@fastapi.com"}))
 
-    assert result.exit_code == 1
-    assert result.output == snapshot("""\
-✗ error: Your session has expired.
+    result = runner.invoke(app, ["whoami"])
 
-  hint: Run `fastapi cloud login`.\
-""")
-    assert not respx_mock.calls
+    assert result.exit_code == 0
+    assert "email@fastapi.com" in result.output
+    assert users_me.call_count == 1
 
 
 def test_prints_not_logged_in_with_deploy_token(logged_out_cli: None) -> None:

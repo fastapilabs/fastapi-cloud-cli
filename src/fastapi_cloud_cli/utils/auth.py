@@ -1,6 +1,5 @@
 import logging
 import os
-import time
 from typing import Literal
 
 from pydantic import BaseModel
@@ -13,9 +12,9 @@ AuthMode = Literal["token", "user"]
 
 
 class AuthConfig(BaseModel):
+    # Older releases also saved an expires_at, which is ignored: FastAPI Cloud
+    # extends a login while it's used, so only its 401 says when one has ended.
     access_token: str
-    # Unix time when FastAPI Cloud expires the token. Older logins didn't save it.
-    expires_at: int | None = None
 
 
 def write_auth_config(auth_data: AuthConfig) -> None:
@@ -53,7 +52,6 @@ class Identity:
     def __init__(self) -> None:
         auth_config = read_auth_config()
         self._user_token = auth_config.access_token if auth_config else None
-        self._user_token_expires_at = auth_config.expires_at if auth_config else None
         self._deploy_token: str | None = os.environ.get("FASTAPI_CLOUD_TOKEN")
 
     @property
@@ -64,23 +62,12 @@ class Identity:
     def deploy_token(self) -> str | None:
         return self._deploy_token
 
-    def is_user_token_expired(self) -> bool:
-        # Without a saved expiry, only FastAPI Cloud can tell, with a 401.
-        if self._user_token_expires_at is None:
-            return False
-
-        return time.time() >= self._user_token_expires_at
-
     def is_logged_in(self) -> bool:
         if not self._user_token:
             logger.debug("Login status: False (no token)")
             return False
 
-        if self.is_user_token_expired():
-            logger.debug("Login status: False (token expired)")
-            return False
-
-        # A revoked token still gets a 401, which deletes the stored token.
+        # An expired or revoked token gets a 401, which deletes the stored token.
         logger.debug("Login status: True")
         return True
 

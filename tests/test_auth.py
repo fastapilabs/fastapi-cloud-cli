@@ -1,3 +1,4 @@
+import json
 import time
 from pathlib import Path
 
@@ -17,29 +18,16 @@ def test_is_logged_in_with_token(temp_auth_config: Path) -> None:
     assert Identity().is_logged_in()
 
 
-def test_is_logged_in_before_token_expires(temp_auth_config: Path) -> None:
-    write_auth_config(
-        AuthConfig(access_token=USER_TOKEN, expires_at=int(time.time()) + 3600)
-    )
-
+def test_a_saved_expiry_that_has_passed_is_left_to_the_server(
+    logged_in_with_past_saved_expiry: None,
+) -> None:
     identity = Identity()
 
     assert identity.is_logged_in()
-    assert not identity.is_user_token_expired()
+    assert identity.user_token == USER_TOKEN
 
 
-def test_is_logged_in_with_expired_token(temp_auth_config: Path) -> None:
-    write_auth_config(
-        AuthConfig(access_token=USER_TOKEN, expires_at=int(time.time()) - 3600)
-    )
-
-    identity = Identity()
-
-    assert not identity.is_logged_in()
-    assert identity.is_user_token_expired()
-
-
-def test_token_without_saved_expiry_is_left_to_the_server(
+def test_an_expiry_inside_the_token_is_left_to_the_server(
     temp_auth_config: Path,
 ) -> None:
     past_exp = int(time.time()) - 3600
@@ -47,10 +35,13 @@ def test_token_without_saved_expiry_is_left_to_the_server(
 
     write_auth_config(AuthConfig(access_token=token))
 
-    identity = Identity()
+    assert Identity().is_logged_in()
 
-    assert identity.is_logged_in()
-    assert not identity.is_user_token_expired()
+
+def test_no_expiry_is_saved(temp_auth_config: Path) -> None:
+    write_auth_config(AuthConfig(access_token=USER_TOKEN))
+
+    assert json.loads(temp_auth_config.read_text()) == {"access_token": USER_TOKEN}
 
 
 def test_is_logged_in_with_empty_token(temp_auth_config: Path) -> None:

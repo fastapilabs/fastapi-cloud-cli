@@ -29,7 +29,6 @@ from fastapi_cloud_cli.config import Settings
 from fastapi_cloud_cli.utils.cli import get_rich_toolkit
 from tests.conftest import ConfiguredApp
 from tests.utils import (
-    USER_TOKEN,
     Keys,
     SnapshotCliRunner,
     build_logs_response,
@@ -175,28 +174,6 @@ def test_cancels_deploy_when_user_declines_login(
     mock_login.assert_not_called()
 
 
-def test_shows_login_prompt_when_token_is_expired(
-    temp_auth_config: Path, tmp_path: Path
-) -> None:
-    temp_auth_config.write_text(f'{{"access_token": "{USER_TOKEN}", "expires_at": 0}}')
-
-    with (
-        changing_dir(tmp_path),
-        patch("rich_toolkit.container.getchar") as mock_getchar,
-        patch(
-            "fastapi_cloud_cli.commands.deploy.command._interactive_login"
-        ) as mock_login,
-    ):
-        mock_getchar.side_effect = [Keys.ENTER]
-        mock_login.side_effect = typer.Exit(0)
-        result = runner.invoke(app, ["deploy"])
-
-    assert "Welcome to FastAPI Cloud!" in result.output
-    assert "Your session has expired. Please log in again." in result.output
-    assert "Do you want to log in now?" in result.output
-    assert mock_login.called
-
-
 def test_fails_with_clear_error_when_running_on_ci_without_token(
     logged_out_cli: None, tmp_path: Path
 ) -> None:
@@ -273,22 +250,6 @@ def test_deploy_json_returns_missing_required_input_without_app_context(
             "code": "missing_required_input",
             "message": "App ID is required.",
             "hint": "Pass --app-id or run `fastapi cloud apps create --link` first.",
-        }
-    }
-
-
-def test_deploy_json_returns_session_expired(
-    logged_in_with_expired_token: None, tmp_path: Path
-) -> None:
-    with changing_dir(tmp_path):
-        result = runner.invoke(app, ["deploy", "--json"])
-
-    assert result.exit_code == 1
-    assert json.loads(result.stdout) == {
-        "error": {
-            "code": "not_logged_in",
-            "message": "Your session has expired.",
-            "hint": "Run `fastapi cloud login` or set FASTAPI_CLOUD_TOKEN.",
         }
     }
 
