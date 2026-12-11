@@ -2,6 +2,10 @@
 
 ## Latest Changes
 
+### Refactors
+
+* 🔥 Stop expiring logins locally. PR [#399](https://github.com/fastapilabs/fastapi-cloud-cli/pull/399) by [@patrick91](https://github.com/patrick91).
+
 ## 0.29.1 (2026-12-08)
 
 ### Features
