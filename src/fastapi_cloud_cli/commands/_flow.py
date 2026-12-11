@@ -54,6 +54,10 @@ class LoginDeniedError(Exception):
     pass
 
 
+class LoginExpiredError(Exception):
+    pass
+
+
 def render_login_output(data: LoginOutput, toolkit: RichToolkit) -> None:
     toolkit.print("Now you are logged in! 🚀")
 
@@ -75,9 +79,7 @@ def start_device_authorization(
 ) -> AuthorizationData:
     settings = Settings.get()
 
-    response = client.post(
-        "/login/device/authorization", data={"client_id": settings.client_id}
-    )
+    response = client.post("/device/code", data={"client_id": settings.client_id})
     logger.debug(f"Device authorization response status code: {response.status_code}")
 
     response.raise_for_status()
@@ -97,7 +99,7 @@ def fetch_access_token(
     logger.debug("Starting to poll for access token")
     while True:
         response = client.post(
-            "/login/device/token",
+            "/token",
             data={
                 "device_code": device_code,
                 "client_id": settings.client_id,
@@ -117,7 +119,12 @@ def fetch_access_token(
             if error == "access_denied":
                 raise LoginDeniedError
 
-            if error != "authorization_pending":
+            if error == "expired_token":
+                raise LoginExpiredError
+
+            if error == "slow_down":
+                interval += 5
+            elif error != "authorization_pending":
                 response.raise_for_status()
 
         if response.status_code == 200:
@@ -156,6 +163,12 @@ def complete_device_login(
             "permission_denied",
             "Login authorization was declined.",
             hint="Run `fastapi cloud login` again and approve the authorization request.",
+        )
+    except LoginExpiredError:
+        toolkit.fail(
+            "timeout",
+            "The login request expired before authorization completed.",
+            hint="Run `fastapi cloud login` again.",
         )
     except LoginTimeoutError:
         message = "Login timed out before authorization completed."
