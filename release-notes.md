@@ -4,6 +4,7 @@
 
 ### Refactors
 
+* ♻️ Log in through the standard device grant routes. PR [#400](https://github.com/fastapilabs/fastapi-cloud-cli/pull/400) by [@patrick91](https://github.com/patrick91).
 * 🔥 Stop expiring logins locally. PR [#399](https://github.com/fastapilabs/fastapi-cloud-cli/pull/399) by [@patrick91](https://github.com/patrick91).
 
 ## 0.29.1 (2026-12-08)
