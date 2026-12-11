@@ -112,7 +112,7 @@ def test_starts_login_when_not_logged_in(
     settings: Settings,
 ) -> None:
     respx_mock.post(
-        "/login/device/authorization",
+        "/device/code",
         data={"client_id": settings.client_id},
     ).mock(
         return_value=Response(
@@ -126,7 +126,7 @@ def test_starts_login_when_not_logged_in(
         )
     )
     respx_mock.post(
-        "/login/device/token",
+        "/token",
         data={
             "device_code": "5678",
             "client_id": settings.client_id,
