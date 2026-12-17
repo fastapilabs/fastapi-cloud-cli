@@ -2,6 +2,8 @@
 
 ## Latest Changes
 
+## 0.29.3 (2026-12-17)
+
 ### Features
 
 * ✨ Add a FastAPI Cloud skill for AI agents. PR [#402](https://github.com/fastapilabs/fastapi-cloud-cli/pull/402) by [@tiangolo](https://github.com/tiangolo).
