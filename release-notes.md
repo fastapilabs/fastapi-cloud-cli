@@ -6,6 +6,10 @@
 
 * ✨ Add a FastAPI Cloud skill for AI agents. PR [#402](https://github.com/fastapilabs/fastapi-cloud-cli/pull/402) by [@tiangolo](https://github.com/tiangolo).
 
+### Internal
+
+* 🔨 Get rid of `pull_request_target` trigger in GH workflows. PR [#398](https://github.com/fastapilabs/fastapi-cloud-cli/pull/398) by [@YuriiMotov](https://github.com/YuriiMotov).
+
 ## 0.29.2 (2026-12-11)
 
 ### Refactors
