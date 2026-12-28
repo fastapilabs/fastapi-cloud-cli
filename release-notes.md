@@ -2,6 +2,10 @@
 
 ## Latest Changes
 
+### Internal
+
+* 🔒 Generate attestations for PyPI releases. PR [#405](https://github.com/fastapilabs/fastapi-cloud-cli/pull/405) by [@tiangolo](https://github.com/tiangolo).
+
 ## 0.29.3 (2026-12-17)
 
 ### Features
